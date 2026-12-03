@@ -1,0 +1,184 @@
+
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="backToMenu()">
+        <span class="exit-button">← ODÍSŤ</span>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Darts Count</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="openSettings()" *ngIf="!gameFinished">
+        <span class="settings-button">NASTAVENIA</span>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div
+    class="page-container"
+    [class.calculator-left]="calculatorPosition === 'left'"
+    [class.calculator-right]="calculatorPosition === 'right'">
+
+    <div *ngIf="!gameFinished" class="game-layout">
+
+      <div class="score-area">
+        <div class="players-list">
+          <div
+            class="player-card"
+            *ngFor="let player of players; let i = index"
+            [class.active-player]="i === currentPlayerIndex">
+
+            <div class="player-card-header">
+              <div class="player-header-name">
+                {{ player.name }}
+              </div>
+
+              <div class="player-header-sets">
+                S : {{ player.sets }}
+              </div>
+
+              <div class="player-header-legs">
+                L : {{ player.legs }}
+              </div>
+            </div>
+
+            <div class="player-card-content">
+              <div class="player-score-section">
+                <span>ZOSTÁVAJÚCE SKÓRE</span>
+                <strong>{{ player.score }}</strong>
+              </div>
+
+              <div class="player-last-section">
+                <span>POSLEDNÝ HOD</span>
+                <strong>{{ player.lastScore }}</strong>
+
+                <div class="dart-combination" *ngIf="player.lastDartCombination">
+                  {{ player.lastDartCombination }}
+                </div>
+              </div>
+
+              <div class="player-average-section">
+                <span>PRIEMER</span>
+                <strong>{{ getAverage(player) }}</strong>
+                <small>na 3 šípky</small>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="calculator-area">
+
+        <div *ngIf="gameMode === 'manual'" class="section">
+          <h2>KALKULAČKA</h2>
+
+          <div class="manual-display">
+            {{ manualInput || '0' }}
+          </div>
+
+          <div class="number-keyboard">
+            <ion-button *ngFor="let number of [1,2,3,4,5,6,7,8,9]" (click)="addNumber(number)">
+              {{ number }}
+            </ion-button>
+
+            <ion-button color="medium" (click)="clearInput()">C</ion-button>
+            <ion-button (click)="addNumber(0)">0</ion-button>
+            <ion-button color="medium" (click)="deleteNumber()">SPÄŤ</ion-button>
+          </div>
+
+          <ion-button expand="block" class="confirm-button" (click)="confirmManualScore()">
+            HOTOVO
+          </ion-button>
+        </div>
+
+        <div *ngIf="gameMode === 'dart'" class="section">
+          <h2>JEDNOTLIVÉ ŠÍPKY</h2>
+
+          <div class="dart-display">
+            <div class="dart-entry" *ngFor="let dart of dartEntries">
+              {{ dart.label }}
+            </div>
+
+            <div class="dart-entry empty" *ngFor="let empty of [1,2,3].slice(dartEntries.length)">
+              -
+            </div>
+          </div>
+
+          <div class="dart-total">
+            Hod spolu: {{ dartTotal }}
+          </div>
+
+          <div class="multiplier-buttons">
+            <ion-button [class.selected]="dartMultiplier === 'S'" (click)="setMultiplier('S')">
+              SINGLE
+            </ion-button>
+
+            <ion-button [class.selected]="dartMultiplier === 'D'" (click)="setMultiplier('D')">
+              DOUBLE
+            </ion-button>
+
+            <ion-button [class.selected]="dartMultiplier === 'T'" (click)="setMultiplier('T')">
+              TRIPLE
+            </ion-button>
+          </div>
+
+          <div class="dart-number-grid">
+            <ion-button
+              *ngFor="let number of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25,0]"
+              [disabled]="number === 25 && dartMultiplier === 'T'"
+              (click)="selectDartNumber(number)">
+              {{ number }}
+            </ion-button>
+
+            <ion-button
+              class="back-dart-button"
+              color="medium"
+              (click)="removeLastDart()">
+              ODSTRÁNIŤ POSLEDNÚ ŠÍPKU
+            </ion-button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div *ngIf="gameFinished && !showFinalResults" class="winner-container">
+      <h1>VYHRAL</h1>
+      <h2>{{ winner }}</h2>
+
+      <div *ngIf="players.length === 1" class="winner-buttons">
+        <ion-button expand="block" (click)="replayGame()">HRAŤ ZNOVA</ion-button>
+        <ion-button expand="block" color="medium" (click)="backToMenu()">SPÄŤ DO MENU</ion-button>
+      </div>
+
+      <div *ngIf="players.length === 2" class="winner-buttons">
+        <ion-button expand="block" (click)="endGame()">ZOBRAZIŤ KONEČNÉ PORADIE</ion-button>
+      </div>
+
+      <div *ngIf="players.length > 2" class="winner-buttons">
+        <ion-button expand="block" (click)="continueGame()">POKRAČOVAŤ O ĎALŠIE MIESTO</ion-button>
+        <ion-button expand="block" color="medium" (click)="endGame()">UKONČIŤ HRU</ion-button>
+      </div>
+    </div>
+
+    <div *ngIf="showFinalResults" class="winner-container">
+      <h1>KONEČNÉ PORADIE</h1>
+
+      <div class="ranking-list">
+        <div class="ranking-item" *ngFor="let player of placements">
+          <span>{{ player.place }}. miesto</span>
+          <strong>{{ player.name }}</strong>
+        </div>
+      </div>
+
+      <ion-button expand="block" (click)="replayGame()">HRAŤ ZNOVA</ion-button>
+      <ion-button expand="block" color="medium" (click)="backToMenu()">SPÄŤ DO MENU</ion-button>
+    </div>
+
+  </div>
+</ion-content>

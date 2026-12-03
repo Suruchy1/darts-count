@@ -1,0 +1,7 @@
+{
+  "name": "darts-count",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

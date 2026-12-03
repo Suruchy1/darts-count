@@ -1,0 +1,76 @@
+
+<ion-header>
+  <ion-toolbar>
+    <ion-button slot="start" fill="clear" (click)="goBack()">
+      SPÄŤ
+    </ion-button>
+    <ion-title>Nastavenia</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-container">
+    <h1>Nastavenia</h1>
+    <p class="subtitle">Prispôsob si hru podľa seba.</p>
+
+    <div class="section">
+      <h2>REŽIM POČÍTANIA</h2>
+
+      <ion-item>
+        <ion-select
+          [(ngModel)]="gameMode"
+          (ionChange)="saveGameMode()"
+          interface="popover">
+
+          <ion-select-option value="manual">
+            Ručné zadávanie
+          </ion-select-option>
+
+          <ion-select-option value="dart">
+            Jednotlivé šípky
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+    </div>
+
+    <div class="section">
+      <h2>AKTUALIZÁCIA SKÓRE</h2>
+
+      <ion-item>
+        <ion-select
+          [(ngModel)]="scoreUpdateMode"
+          (ionChange)="saveScoreUpdateMode()"
+          interface="popover">
+
+          <ion-select-option value="afterTurn">
+            Po troch šípkach
+          </ion-select-option>
+
+          <ion-select-option value="afterDart">
+            Po každej šípke
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+    </div>
+
+    <div class="section">
+      <h2>UMIESTNENIE KALKULAČKY</h2>
+
+      <ion-item>
+        <ion-select
+          [(ngModel)]="calculatorPosition"
+          (ionChange)="saveCalculatorPosition()"
+          interface="popover">
+
+          <ion-select-option value="left">
+            Vľavo
+          </ion-select-option>
+
+          <ion-select-option value="right">
+            Vpravo
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+    </div>
+  </div>
+</ion-content>

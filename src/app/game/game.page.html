@@ -1,0 +1,112 @@
+
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nová hra</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-container">
+    <h1>NASTAVENIE HRY</h1>
+
+    <div class="section">
+      <h2>HRÁČI</h2>
+
+      <ion-item>
+        <ion-select
+          label="Počet hráčov"
+          labelPlacement="stacked"
+          [(ngModel)]="playerCount"
+          (ionChange)="updatePlayers()">
+          <ion-select-option *ngFor="let count of playerOptions" [value]="count">
+            {{ count }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+    </div>
+
+    <div class="section">
+      <h2>MENÁ HRÁČOV</h2>
+
+      <ion-item *ngFor="let player of playerNames; let i = index; trackBy: trackByIndex">
+        <ion-input
+          label="Hráč {{ i + 1 }}"
+          labelPlacement="stacked"
+          [(ngModel)]="playerNames[i]"
+          placeholder="Zadaj meno hráča">
+        </ion-input>
+      </ion-item>
+    </div>
+
+    <div class="section">
+      <h2>ZAČIATOČNÉ SKÓRE</h2>
+
+      <ion-item>
+        <ion-select
+          label="Vyber skóre"
+          labelPlacement="stacked"
+          [(ngModel)]="startingScore">
+          <ion-select-option [value]="301">301</ion-select-option>
+          <ion-select-option [value]="501">501</ion-select-option>
+          <ion-select-option [value]="701">701</ion-select-option>
+          <ion-select-option [value]="901">901</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </div>
+
+    <div class="section">
+      <h2>NASTAVENIE LEGOV A SETOV</h2>
+
+      <ion-item>
+        <ion-select
+          label="Legov na víťazstvo"
+          labelPlacement="stacked"
+          [(ngModel)]="legsToWin"
+          [disabled]="setsToWin > 0">
+          <ion-select-option *ngFor="let count of countOptions" [value]="count">
+            {{ count }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-select
+          label="Setov na víťazstvo"
+          labelPlacement="stacked"
+          [(ngModel)]="setsToWin">
+          <ion-select-option [value]="0">Bez setov</ion-select-option>
+          <ion-select-option *ngFor="let count of setOptions" [value]="count">
+            {{ count }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item>
+        <ion-select
+          label="Legov na víťazstvo jedného setu"
+          labelPlacement="stacked"
+          [(ngModel)]="legsPerSet"
+          [disabled]="setsToWin === 0">
+          <ion-select-option *ngFor="let count of countOptions" [value]="count">
+            {{ count }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <p class="settings-description" *ngIf="setsToWin === 0">
+        Hrá sa bez setov. Víťaz musí vyhrať nastavený počet legov.
+      </p>
+
+      <p class="settings-description" *ngIf="setsToWin > 0">
+        Víťaz musí získať {{ setsToWin }} sety. Každý set sa hrá na {{ legsPerSet }} víťazné legy.
+      </p>
+    </div>
+
+    <ion-button expand="block" class="start-button" (click)="startGame()">
+      ZAČAŤ HRU
+    </ion-button>
+  </div>
+</ion-content>

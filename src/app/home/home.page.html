@@ -1,0 +1,31 @@
+
+<ion-content [fullscreen]="true">
+  <div class="main-container">
+    <div class="logo-section">
+      <div class="dart-icon">🎯</div>
+      <h1>DARTS <span>COUNT</span></h1>
+      <p>YOUR DARTS SCORING APP</p>
+    </div>
+
+    <div class="menu-buttons">
+      <ion-button expand="block" class="menu-button play-button" routerLink="/game">
+        <ion-icon name="play" slot="start"></ion-icon>
+        HRAŤ
+      </ion-button>
+
+      <ion-button expand="block" class="menu-button" routerLink="/history">
+        <ion-icon name="time-outline" slot="start"></ion-icon>
+        HISTÓRIA
+      </ion-button>
+
+      <ion-button expand="block" class="menu-button" routerLink="/settings">
+        <ion-icon name="settings-outline" slot="start"></ion-icon>
+        NASTAVENIA
+      </ion-button>
+    </div>
+
+    <div class="footer">
+      DARTS COUNT © 2026
+    </div>
+  </div>
+</ion-content>

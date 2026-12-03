@@ -1,0 +1,406 @@
+
+ion-content {
+  --background: #090d0b;
+}
+
+ion-toolbar {
+  --background: #090d0b;
+  --color: #e4e9e5;
+  --border-color: #202923;
+}
+
+ion-toolbar ion-button {
+  --color: #c3ccc5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.exit-button {
+  color: #aeb8b1;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-button {
+  color: #43b978;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.page-container {
+  padding: 15px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-areas: "score" "calculator";
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.score-area {
+  grid-area: score;
+  min-width: 0;
+}
+
+.calculator-area {
+  grid-area: calculator;
+  min-width: 0;
+}
+
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.player-card {
+  width: 100%;
+  background: #141c17;
+  border: 2px solid #26332b;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.player-card.active-player {
+  border: 2px solid #36a96b;
+  background: #17231b;
+}
+
+.player-card-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  border-bottom: 1px solid #29352d;
+  min-height: 42px;
+}
+
+.player-header-name,
+.player-header-sets,
+.player-header-legs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+  color: #43b978;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 7px 4px;
+}
+
+.player-header-name {
+  color: #d9e3dc;
+  font-size: 17px;
+  border-right: 1px solid #29352d;
+}
+
+.player-header-sets {
+  border-right: 1px solid #29352d;
+}
+
+.player-card-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+}
+
+.player-score-section,
+.player-last-section,
+.player-average-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 8px 4px;
+  min-width: 0;
+}
+
+.player-score-section,
+.player-last-section {
+  border-right: 1px solid #29352d;
+}
+
+.player-score-section span,
+.player-last-section span,
+.player-average-section span {
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  color: #87958b;
+}
+
+.player-score-section span {
+  color: #43b978;
+}
+
+.player-score-section strong {
+  color: #43b978;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.player-last-section strong {
+  color: #dce5df;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.player-average-section strong {
+  color: #dce5df;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.player-average-section small {
+  color: #77857b;
+  font-size: 9px;
+  margin-top: 5px;
+}
+
+.dart-combination {
+  color: #87958b;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 6px;
+  letter-spacing: 1px;
+}
+
+.section {
+  margin-bottom: 20px;
+}
+
+.section h2 {
+  color: #43b978;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.manual-display {
+  background: #141c17;
+  color: #43b978;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 800;
+  padding: 12px;
+  border: 1px solid #29382e;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.number-keyboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.number-keyboard ion-button {
+  height: 55px;
+  margin: 0;
+  --background: #19241d;
+  --color: #dce5df;
+  --border-color: #2a392f;
+  --border-style: solid;
+  --border-width: 1px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.confirm-button {
+  margin-top: 12px;
+  --background: #258b53;
+  --color: #ffffff;
+  font-weight: 800;
+  height: 50px;
+}
+
+.dart-display {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dart-entry {
+  background: #141c17;
+  color: #43b978;
+  border: 1px solid #2e8050;
+  border-radius: 8px;
+  min-width: 55px;
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.dart-entry.empty {
+  color: #647168;
+  border-color: #29352d;
+}
+
+.dart-total {
+  color: #dce5df;
+  text-align: center;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.multiplier-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.multiplier-buttons ion-button {
+  --background: #19241d;
+  --color: #c5d0c8;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.multiplier-buttons ion-button.selected {
+  --background: #258b53;
+  --color: #ffffff;
+}
+
+.dart-number-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.dart-number-grid ion-button {
+  height: 45px;
+  margin: 0;
+  --background: #19241d;
+  --color: #dce5df;
+  --border-color: #29382e;
+  --border-style: solid;
+  --border-width: 1px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dart-number-grid ion-button:nth-child(22) {
+  grid-column: span 2;
+}
+
+.dart-number-grid ion-button:disabled {
+  opacity: 0.3;
+}
+
+.dart-number-grid .back-dart-button {
+  grid-column: span 2;
+  height: 45px;
+  margin: 0;
+  --background: #29352d;
+  --color: #dce5df;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.winner-container {
+  text-align: center;
+  padding: 40px 10px;
+  max-width: 550px;
+  margin: 0 auto;
+}
+
+.winner-container h1 {
+  color: #43b978;
+  font-size: 35px;
+  font-weight: 800;
+}
+
+.winner-container h2 {
+  color: #dce5df;
+  font-size: 30px;
+}
+
+.winner-buttons {
+  margin-top: 30px;
+}
+
+.winner-container ion-button {
+  margin-top: 12px;
+  --background: #258b53;
+  --color: #ffffff;
+  font-weight: 800;
+}
+
+.winner-container ion-button[color="medium"] {
+  --background: #29352d;
+  --color: #dce5df;
+}
+
+.ranking-list {
+  margin: 25px 0;
+  text-align: left;
+}
+
+.ranking-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  margin-bottom: 8px;
+  background: #141c17;
+  border: 1px solid #29352d;
+  border-radius: 8px;
+  color: #dce5df;
+}
+
+.ranking-item span {
+  color: #43b978;
+  font-weight: 800;
+}
+
+.ranking-item strong {
+  font-size: 17px;
+}
+
+@media (orientation: landscape) {
+  .page-container {
+    padding: 12px;
+  }
+
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .calculator-left .game-layout {
+    grid-template-areas: "calculator score";
+  }
+
+  .calculator-right .game-layout {
+    grid-template-areas: "score calculator";
+  }
+
+  .player-score-section strong {
+    font-size: 38px;
+  }
+
+  .player-last-section strong {
+    font-size: 23px;
+  }
+
+  .player-average-section strong {
+    font-size: 21px;
+  }
+
+  .number-keyboard ion-button {
+    height: 45px;
+  }
+
+  .dart-number-grid ion-button {
+    height: 40px;
+  }
+}
