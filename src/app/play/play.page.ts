@@ -64,6 +64,10 @@ export class PlayPage {
   placements: { name: string; place: number }[] = [];
   loadedGameId = '';
 
+  matchEvents: any[] = [];
+  originalPlayerNames: string[] = [];
+  historySaved = false;
+
   constructor(
     private router: Router,
     private changeDetector: ChangeDetectorRef
@@ -107,7 +111,6 @@ export class PlayPage {
     }
 
     this.calculatorPosition = newCalculatorPosition;
-
     this.changeDetector.markForCheck();
   }
 
@@ -118,6 +121,8 @@ export class PlayPage {
     this.legsToWin = settings.legsToWin ?? 3;
     this.setsToWin = settings.setsToWin ?? 0;
     this.legsPerSet = settings.legsPerSet ?? 3;
+
+    this.originalPlayerNames = [...settings.playerNames];
 
     this.players = settings.playerNames.map((name: string) => ({
       name,
@@ -143,6 +148,9 @@ export class PlayPage {
     this.showFinalResults = false;
     this.winner = '';
     this.placements = [];
+
+    this.matchEvents = [];
+    this.historySaved = false;
   }
 
   get currentPlayer() {
@@ -159,7 +167,6 @@ export class PlayPage {
     }
 
     const average = (player.pointsScored / player.dartsThrown) * 3;
-
     return average.toFixed(2);
   }
 
@@ -241,8 +248,13 @@ export class PlayPage {
       const newScore = this.currentPlayer.score - value;
 
       if (newScore < 0 || newScore === 1) {
+        const beforeScore = this.turnStartScore;
+
         this.currentPlayer.score = this.turnStartScore;
+        this.currentPlayer.pointsScored -= this.dartTotal;
         this.currentPlayer.dartsThrown -= this.dartEntries.length;
+
+        this.recordTurn(this.dartTotal, beforeScore, beforeScore, true);
         alert('Prehod. Skore sa vracia na povodnu hodnotu.');
         this.nextPlayer();
         return;
@@ -252,6 +264,7 @@ export class PlayPage {
       this.currentPlayer.pointsScored += value;
 
       if (newScore === 0) {
+        this.recordTurn(this.dartTotal, this.turnStartScore, 0, false);
         this.awardLeg();
         return;
       }
@@ -261,6 +274,12 @@ export class PlayPage {
       if (this.scoreUpdateMode === 'afterTurn') {
         this.processTurn(this.dartTotal);
       } else {
+        this.recordTurn(
+          this.dartTotal,
+          this.turnStartScore,
+          this.currentPlayer.score,
+          false
+        );
         this.nextPlayer();
       }
     }
@@ -294,22 +313,49 @@ export class PlayPage {
     this.currentPlayer.lastDartCombination = this.lastDartCombination;
   }
 
+  recordTurn(score: number, scoreBefore: number, scoreAfter: number, bust: boolean) {
+    if (!this.currentPlayer) return;
+
+    const throws = this.dartEntries.map(dart => ({
+      label: dart.label,
+      value: dart.value
+    }));
+
+    this.matchEvents.push({
+      type: 'turn',
+      player: this.currentPlayer.name,
+      score,
+      scoreBefore,
+      scoreAfter,
+      bust,
+      manual: this.gameMode === 'manual',
+      throws
+    });
+  }
+
   processTurn(score: number) {
     if (!this.currentPlayer) return;
 
     this.lastScore = score;
-    const newScore = this.currentPlayer.score - score;
+
+    const beforeScore = this.currentPlayer.score;
+    const newScore = beforeScore - score;
 
     if (newScore < 0 || newScore === 1) {
+      this.recordTurn(score, beforeScore, beforeScore, true);
       alert('Prehod. Skore sa nemeni.');
       this.nextPlayer();
     } else if (newScore === 0) {
       this.currentPlayer.pointsScored += score;
       this.currentPlayer.score = 0;
+
+      this.recordTurn(score, beforeScore, 0, false);
       this.awardLeg();
     } else {
       this.currentPlayer.pointsScored += score;
       this.currentPlayer.score = newScore;
+
+      this.recordTurn(score, beforeScore, newScore, false);
       this.nextPlayer();
     }
   }
@@ -320,6 +366,13 @@ export class PlayPage {
     const player = this.currentPlayer;
     player.legs += 1;
 
+    this.matchEvents.push({
+      type: 'leg',
+      player: player.name,
+      legs: player.legs,
+      sets: player.sets
+    });
+
     if (this.setsToWin === 0) {
       if (player.legs >= this.legsToWin) {
         this.finishGame();
@@ -327,6 +380,12 @@ export class PlayPage {
       }
     } else if (player.legs >= this.legsPerSet) {
       player.sets += 1;
+
+      this.matchEvents.push({
+        type: 'set',
+        player: player.name,
+        sets: player.sets
+      });
 
       for (const currentPlayer of this.players) {
         currentPlayer.legs = 0;
@@ -360,6 +419,11 @@ export class PlayPage {
     this.winner = this.currentPlayer.name;
     this.gameFinished = true;
     this.showFinalResults = false;
+
+    if (this.originalPlayerNames.length === 1) {
+      this.placements = [{ name: this.winner, place: 1 }];
+      this.saveMatchToHistory();
+    }
   }
 
   continueGame() {
@@ -377,6 +441,7 @@ export class PlayPage {
       });
 
       this.showFinalResults = true;
+      this.saveMatchToHistory();
       return;
     }
 
@@ -407,6 +472,31 @@ export class PlayPage {
     });
 
     this.showFinalResults = true;
+    this.saveMatchToHistory();
+  }
+
+  saveMatchToHistory() {
+    if (this.historySaved) return;
+
+    const savedHistory = localStorage.getItem('matchHistory');
+    const history = savedHistory ? JSON.parse(savedHistory) : [];
+
+    const match = {
+      id: this.loadedGameId || 'match-' + Date.now(),
+      startingScore: this.startingScore,
+      gameMode: this.gameMode,
+      legsToWin: this.legsToWin,
+      setsToWin: this.setsToWin,
+      legsPerSet: this.legsPerSet,
+      players: this.originalPlayerNames,
+      placements: this.placements,
+      events: this.matchEvents
+    };
+
+    history.unshift(match);
+    localStorage.setItem('matchHistory', JSON.stringify(history));
+
+    this.historySaved = true;
   }
 
   replayGame() {

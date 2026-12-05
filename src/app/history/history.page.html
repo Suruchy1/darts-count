@@ -1,13 +1,197 @@
-<ion-header [translucent]="true">
+
+<ion-header>
   <ion-toolbar>
-    <ion-title>history</ion-title>
+    <ion-buttons slot="start">
+      <ion-button *ngIf="selectedMatch" (click)="backToList()">
+        <span class="back-button">← SPÄŤ</span>
+      </ion-button>
+
+      <ion-button *ngIf="!selectedMatch" (click)="backToMenu()">
+        <span class="back-button">← MENU</span>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>HISTÓRIA</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">history</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <div class="history-container">
+
+    <div *ngIf="!selectedMatch">
+      <div class="page-heading">
+        <span class="heading-label">TVOJE ŠÍPKOVÉ ZÁPASY</span>
+        <h1>Odohrané zápasy</h1>
+        <p>Prehľad tvojich dokončených hier</p>
+      </div>
+
+      <div *ngIf="matches.length === 0" class="empty-history">
+        <div class="empty-icon">🎯</div>
+        <h2>Zatiaľ žiadne zápasy</h2>
+        <p>Dokončené zápasy sa automaticky zobrazia v histórii.</p>
+      </div>
+
+      <div
+        class="match-card"
+        *ngFor="let match of matches"
+        (click)="openMatch(match)">
+
+        <div class="match-card-top">
+          <div>
+            <span class="match-label">DARTS COUNT</span>
+            <h2>Zápas</h2>
+          </div>
+
+          <div class="starting-score">
+            <strong>{{ match.startingScore }}</strong>
+            <small>ŠTART</small>
+          </div>
+        </div>
+
+        <div class="match-players">
+          <div
+            class="match-player"
+            *ngFor="let player of match.placements"
+            [class.first-place]="player.place === 1">
+
+            <span class="player-place">{{ player.place }}.</span>
+            <strong>{{ player.name }}</strong>
+            <span *ngIf="player.place === 1" class="winner-label">VÍŤAZ</span>
+          </div>
+        </div>
+
+        <div class="match-card-footer">
+          <span>{{ match.players.length }} hráči</span>
+          <span>OTVORIŤ ZÁPAS <span class="arrow">→</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="selectedMatch" class="match-detail">
+
+      <div class="page-heading">
+        <span class="heading-label">DARTS COUNT</span>
+        <h1>Detail zápasu</h1>
+        <p>Kompletný priebeh odohranej hry</p>
+      </div>
+
+      <div class="detail-summary">
+        <div class="summary-score">
+          <span>{{ selectedMatch.startingScore }}</span>
+          <small>ŠTARTOVACIE SKÓRE</small>
+        </div>
+
+        <div class="detail-players">
+          <span *ngFor="let player of selectedMatch.players">
+            {{ player }}
+          </span>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h2>Konečné poradie</h2>
+      </div>
+
+      <div class="ranking-list">
+        <div
+          class="ranking-item"
+          *ngFor="let player of selectedMatch.placements"
+          [class.ranking-winner]="player.place === 1">
+
+          <span class="ranking-place">{{ player.place }}.</span>
+          <strong>{{ player.name }}</strong>
+          <span *ngIf="player.place === 1" class="winner-label">VÍŤAZ</span>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h2>Priebeh zápasu</h2>
+        <span>{{ getLegGroups(selectedMatch.events).length }} legy</span>
+      </div>
+
+      <div
+        *ngIf="getLegGroups(selectedMatch.events).length === 0"
+        class="empty-events">
+        Priebeh tohto zápasu nie je zaznamenaný.
+      </div>
+
+      <div class="leg-list">
+        <div
+          class="leg-card"
+          *ngFor="let leg of getLegGroups(selectedMatch.events); let i = index">
+
+          <button
+            type="button"
+            class="leg-toggle"
+            (click)="toggleLeg(i)">
+
+            <div class="leg-number">
+              <span>LEG</span>
+              <strong>{{ leg.number }}</strong>
+            </div>
+
+            <div class="leg-info">
+              <strong *ngIf="leg.winner">{{ leg.winner }}</strong>
+              <strong *ngIf="!leg.winner">Prebiehajúci leg</strong>
+              <small *ngIf="leg.winner">Víťaz legu</small>
+              <small *ngIf="!leg.winner">Zaznamenaný priebeh</small>
+            </div>
+
+            <div class="leg-toggle-icon">
+              {{ isLegExpanded(i) ? '−' : '+' }}
+            </div>
+          </button>
+
+          <div class="leg-events" *ngIf="isLegExpanded(i)">
+
+            <div
+              *ngFor="let event of leg.events"
+              class="event-card"
+              [class.special-event]="event.type !== 'turn'"
+              [class.bust-event]="event.bust">
+
+              <div *ngIf="event.type === 'turn'">
+                <div class="event-header">
+                  <strong>{{ event.player }}</strong>
+
+                  <span *ngIf="event.bust" class="bust-label">PREHOD</span>
+                  <span *ngIf="!event.bust" class="points-label">{{ event.score }}</span>
+                </div>
+
+                <div class="event-throws">
+                  {{ formatThrows(event) }}
+                </div>
+
+                <div class="event-score">
+                  <span>{{ event.scoreBefore }}</span>
+                  <span class="score-arrow">→</span>
+                  <strong>{{ event.scoreAfter }}</strong>
+                </div>
+              </div>
+
+              <div *ngIf="event.type === 'leg'" class="special-event-content">
+                <span class="special-icon">🏆</span>
+                <div>
+                  <strong>{{ event.player }}</strong>
+                  <small>Vyhral leg</small>
+                </div>
+                <span class="special-result">LEG {{ event.legs }}</span>
+              </div>
+
+              <div *ngIf="event.type === 'set'" class="special-event-content">
+                <span class="special-icon">🏆</span>
+                <div>
+                  <strong>{{ event.player }}</strong>
+                  <small>Vyhral set</small>
+                </div>
+                <span class="special-result">SET {{ event.sets }}</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </ion-content>
