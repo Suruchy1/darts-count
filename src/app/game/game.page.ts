@@ -40,7 +40,7 @@ import {
 })
 export class GamePage {
   playerCount = 1;
-  playerOptions = [1, 2, 3, 4, 5, 6, 7, 8];
+  playerOptions = [1, 2, 3, 4];
   playerNames = ['Hráč 1'];
   startingScore = 501;
 
@@ -57,6 +57,8 @@ export class GamePage {
   }
 
   updatePlayers() {
+    this.playerCount = Math.max(1, Math.min(4, this.playerCount));
+
     while (this.playerNames.length < this.playerCount) {
       this.playerNames.push('Hráč ' + (this.playerNames.length + 1));
     }
@@ -67,6 +69,8 @@ export class GamePage {
   }
 
   startGame() {
+    this.updatePlayers();
+
     const settings = {
       gameId: Date.now().toString(),
       playerCount: this.playerCount,

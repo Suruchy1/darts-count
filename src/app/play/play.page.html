@@ -17,11 +17,12 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [scrollY]="false">
   <div
     class="page-container"
     [class.calculator-left]="calculatorPosition === 'left'"
-    [class.calculator-right]="calculatorPosition === 'right'">
+    [class.calculator-right]="calculatorPosition === 'right'"
+    [class.many-players]="players.length > 3">
 
     <div *ngIf="!gameFinished" class="game-layout">
 
@@ -29,7 +30,7 @@
         <div class="players-list">
           <div
             class="player-card"
-            *ngFor="let player of players; let i = index"
+            *ngFor="let player of players.slice(0, 4); let i = index"
             [class.active-player]="i === currentPlayerIndex">
 
             <div class="player-card-header">
@@ -74,7 +75,7 @@
 
       <div class="calculator-area">
 
-        <div *ngIf="gameMode === 'manual'" class="section">
+        <div *ngIf="gameMode === 'manual'" class="section manual-section">
           <h2>KALKULAČKA</h2>
 
           <div class="manual-display">
@@ -96,7 +97,7 @@
           </ion-button>
         </div>
 
-        <div *ngIf="gameMode === 'dart'" class="section">
+        <div *ngIf="gameMode === 'dart'" class="section dart-section">
           <h2>JEDNOTLIVÉ ŠÍPKY</h2>
 
           <div class="dart-display">

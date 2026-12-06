@@ -1,5 +1,5 @@
 
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -27,6 +27,8 @@ import {
   ]
 })
 export class PlayPage {
+  @ViewChild('scoreArea') scoreArea?: ElementRef<HTMLElement>;
+
   players: {
     name: string;
     score: number;
@@ -72,6 +74,17 @@ export class PlayPage {
     private router: Router,
     private changeDetector: ChangeDetectorRef
   ) {}
+
+  get orderedPlayers() {
+    if (this.players.length === 0) {
+      return [];
+    }
+
+    return [
+      ...this.players.slice(this.currentPlayerIndex),
+      ...this.players.slice(0, this.currentPlayerIndex)
+    ];
+  }
 
   ionViewWillEnter() {
     const savedGame = localStorage.getItem('currentGame');
@@ -151,6 +164,8 @@ export class PlayPage {
 
     this.matchEvents = [];
     this.historySaved = false;
+
+    this.scrollPlayersToTop();
   }
 
   get currentPlayer() {
@@ -168,6 +183,12 @@ export class PlayPage {
 
     const average = (player.pointsScored / player.dartsThrown) * 3;
     return average.toFixed(2);
+  }
+
+  scrollPlayersToTop() {
+    if (this.scoreArea) {
+      this.scoreArea.nativeElement.scrollTop = 0;
+    }
   }
 
   openSettings() {
@@ -372,6 +393,8 @@ export class PlayPage {
     if (!this.currentPlayer) return;
 
     const player = this.currentPlayer;
+    const winnerIndex = this.currentPlayerIndex;
+
     player.legs += 1;
 
     this.matchEvents.push({
@@ -409,11 +432,15 @@ export class PlayPage {
       currentPlayer.score = this.startingScore;
     }
 
+    this.currentPlayerIndex = (winnerIndex + 1) % this.players.length;
+
     this.lastScore = 0;
     this.lastDartCombination = '';
     this.gameFinished = false;
     this.showFinalResults = false;
+
     this.clearTurnInput();
+    this.scrollPlayersToTop();
   }
 
   nextPlayer() {
@@ -421,6 +448,7 @@ export class PlayPage {
 
     this.currentPlayerIndex = (this.currentPlayerIndex + 1) % this.players.length;
     this.clearTurnInput();
+    this.scrollPlayersToTop();
   }
 
   finishGame() {
@@ -460,6 +488,7 @@ export class PlayPage {
     this.gameFinished = false;
     this.showFinalResults = false;
     this.clearTurnInput();
+    this.scrollPlayersToTop();
   }
 
   endGame() {
