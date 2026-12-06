@@ -244,6 +244,14 @@ export class PlayPage {
     this.currentPlayer.lastScore = this.dartTotal;
     this.currentPlayer.lastDartCombination = this.lastDartCombination;
 
+    if (
+      this.scoreUpdateMode === 'afterTurn' &&
+      this.turnStartScore - this.dartTotal === 0
+    ) {
+      this.processTurn(this.dartTotal);
+      return;
+    }
+
     if (this.scoreUpdateMode === 'afterDart') {
       const newScore = this.currentPlayer.score - value;
 

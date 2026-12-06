@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -31,12 +31,16 @@ export class HistoryPage {
   selectedMatch: any = null;
   expandedLegs = new Set<number>();
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private changeDetector: ChangeDetectorRef
+  ) {}
 
   ionViewWillEnter() {
     this.loadHistory();
     this.selectedMatch = null;
     this.expandedLegs.clear();
+    this.changeDetector.detectChanges();
   }
 
   loadHistory() {
