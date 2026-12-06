@@ -32,25 +32,37 @@ ion-toolbar ion-button {
   width: 100%;
   height: 100%;
   max-width: 1200px;
+  min-height: 0;
   box-sizing: border-box;
-  padding: 6px;
+  padding: 5px 6px;
   margin: 0 auto;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .game-layout {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  flex: 1 1 auto;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 
 .score-area {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.score-area::-webkit-scrollbar {
+  display: none;
 }
 
 .players-list {
@@ -68,16 +80,21 @@ ion-toolbar ion-button {
   border: 2px solid #26332b;
   border-radius: 8px;
   padding: 5px 7px;
+  flex-shrink: 0;
 }
 
 .player-card.active-player {
-  border: 2px solid #36a96b;
+  border-color: #36a96b;
   background: #17231b;
 }
 
-.player-card-header {
+.player-card-header,
+.player-card-content {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
+}
+
+.player-card-header {
   border-bottom: 1px solid #29352d;
   min-height: 25px;
 }
@@ -107,11 +124,6 @@ ion-toolbar ion-button {
 
 .player-header-sets {
   border-right: 1px solid #29352d;
-}
-
-.player-card-content {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
 }
 
 .player-score-section,
@@ -180,8 +192,10 @@ ion-toolbar ion-button {
 .calculator-area {
   flex: 0 0 auto;
   min-width: 0;
+  width: 100%;
   overflow: hidden;
   background: #090d0b;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .section {
@@ -199,56 +213,56 @@ ion-toolbar ion-button {
   background: #141c17;
   color: #43b978;
   text-align: center;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 800;
-  padding: 9px;
+  padding: 6px;
   border: 1px solid #29382e;
   border-radius: 8px;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
 }
 
 .number-keyboard {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  gap: 5px;
 }
 
 .number-keyboard ion-button {
-  height: 45px;
+  height: clamp(32px, 5.2svh, 43px);
   margin: 0;
   --background: #19241d;
   --color: #dce5df;
   --border-color: #2a392f;
   --border-style: solid;
   --border-width: 1px;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .confirm-button {
-  margin-top: 7px;
+  height: clamp(35px, 5.5svh, 44px);
+  margin: 5px 0 0;
   --background: #258b53;
   --color: #ffffff;
   font-weight: 800;
-  height: 44px;
 }
 
 .dart-display {
   display: flex;
   justify-content: center;
   gap: 5px;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .dart-entry {
+  min-width: 42px;
+  padding: 5px;
   background: #141c17;
   color: #43b978;
   border: 1px solid #2e8050;
   border-radius: 8px;
-  min-width: 45px;
-  padding: 7px;
   text-align: center;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -260,8 +274,8 @@ ion-toolbar ion-button {
 .dart-total {
   color: #dce5df;
   text-align: center;
-  font-size: 13px;
-  margin-bottom: 4px;
+  font-size: 12px;
+  margin-bottom: 3px;
 }
 
 .multiplier-buttons {
@@ -272,12 +286,12 @@ ion-toolbar ion-button {
 }
 
 .multiplier-buttons ion-button {
+  height: clamp(30px, 4.5svh, 37px);
+  margin: 0;
   --background: #19241d;
   --color: #c5d0c8;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  margin: 0;
-  height: 38px;
 }
 
 .multiplier-buttons ion-button.selected {
@@ -287,23 +301,24 @@ ion-toolbar ion-button {
 
 .dart-number-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
 }
 
 .dart-number-grid ion-button {
-  height: 38px;
+  height: clamp(30px, 4.5svh, 38px);
   margin: 0;
   --background: #19241d;
   --color: #dce5df;
   --border-color: #29382e;
   --border-style: solid;
   --border-width: 1px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
 }
 
-.dart-number-grid ion-button:nth-child(22) {
+.dart-number-grid ion-button:nth-child(22),
+.dart-number-grid .back-dart-button {
   grid-column: span 2;
 }
 
@@ -312,8 +327,7 @@ ion-toolbar ion-button {
 }
 
 .dart-number-grid .back-dart-button {
-  grid-column: span 2;
-  height: 38px;
+  height: clamp(30px, 4.5svh, 38px);
   margin: 0;
   --background: #29352d;
   --color: #dce5df;
@@ -322,10 +336,14 @@ ion-toolbar ion-button {
 }
 
 .winner-container {
-  text-align: center;
-  padding: 40px 10px;
+  width: 100%;
   max-width: 550px;
+  max-height: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
+  padding: 25px 10px;
+  overflow-y: auto;
+  text-align: center;
 }
 
 .winner-container h1 {
@@ -340,7 +358,7 @@ ion-toolbar ion-button {
 }
 
 .winner-buttons {
-  margin-top: 30px;
+  margin-top: 25px;
 }
 
 .winner-container ion-button {
@@ -356,7 +374,7 @@ ion-toolbar ion-button {
 }
 
 .ranking-list {
-  margin: 25px 0;
+  margin: 20px 0;
   text-align: left;
 }
 
@@ -381,26 +399,84 @@ ion-toolbar ion-button {
   font-size: 17px;
 }
 
-@media (orientation: portrait) {
+@media (max-height: 760px) and (orientation: portrait) {
   .page-container {
-    display: flex;
-    flex-direction: column;
+    padding: 3px 5px;
   }
 
   .game-layout {
-    flex: 1;
-    min-height: 0;
+    gap: 3px;
   }
 
-  .score-area {
-    flex: 1 1 auto;
-    min-height: 0;
+  .player-card {
+    padding: 3px 5px;
   }
 
-  .calculator-area {
-    flex: 0 0 auto;
-    width: 100%;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+  .player-card-header {
+    min-height: 21px;
+  }
+
+  .player-header-name,
+  .player-header-sets,
+  .player-header-legs {
+    font-size: 10px;
+    padding: 2px;
+  }
+
+  .player-header-name {
+    font-size: 11px;
+  }
+
+  .player-score-section,
+  .player-last-section,
+  .player-average-section {
+    padding: 3px 1px;
+  }
+
+  .player-score-section strong {
+    font-size: 23px;
+  }
+
+  .player-last-section strong {
+    font-size: 16px;
+  }
+
+  .player-average-section strong {
+    font-size: 14px;
+  }
+
+  .manual-display {
+    padding: 4px;
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+
+  .number-keyboard {
+    gap: 4px;
+  }
+
+  .number-keyboard ion-button {
+    height: clamp(29px, 4.8svh, 36px);
+    font-size: 16px;
+  }
+
+  .confirm-button {
+    height: 34px;
+    margin-top: 4px;
+  }
+
+  .dart-entry {
+    padding: 3px;
+    font-size: 14px;
+  }
+
+  .multiplier-buttons ion-button {
+    height: 29px;
+  }
+
+  .dart-number-grid ion-button,
+  .dart-number-grid .back-dart-button {
+    height: clamp(27px, 4.1svh, 33px);
   }
 }
 
@@ -412,6 +488,7 @@ ion-toolbar ion-button {
   .game-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "score calculator";
     align-items: stretch;
     gap: 10px;
     height: 100%;
@@ -428,10 +505,11 @@ ion-toolbar ion-button {
 
   .score-area {
     grid-area: score;
+    height: 100%;
     min-width: 0;
     min-height: 0;
-    height: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   .calculator-area {
@@ -443,13 +521,14 @@ ion-toolbar ion-button {
   }
 
   .players-list {
+    align-items: stretch;
     gap: 4px;
-    height: 100%;
-    justify-content: space-between;
+    min-height: 0;
+    justify-content: flex-start;
   }
 
   .player-card {
-    flex: 1 1 0;
+    flex: 0 0 auto;
     min-height: 0;
     padding: 3px 6px;
     border-radius: 6px;
@@ -474,7 +553,7 @@ ion-toolbar ion-button {
   }
 
   .player-card-content {
-    flex: 1;
+    flex: 0 0 auto;
     min-height: 0;
   }
 
@@ -521,66 +600,66 @@ ion-toolbar ion-button {
 
   .section h2 {
     font-size: 12px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .manual-display {
-    font-size: 25px;
-    padding: 5px;
-    margin-bottom: 6px;
+    font-size: 24px;
+    padding: 4px;
+    margin-bottom: 5px;
   }
 
   .number-keyboard {
-    gap: 5px;
+    gap: 4px;
   }
 
   .number-keyboard ion-button {
-    height: clamp(29px, 7vh, 43px);
-    font-size: 16px;
-  }
-
-  .confirm-button {
-    height: clamp(32px, 7vh, 42px);
-    margin-top: 5px;
-  }
-
-  .dart-display {
-    gap: 5px;
-    margin-bottom: 5px;
-  }
-
-  .dart-entry {
-    min-width: 38px;
-    padding: 4px;
+    height: clamp(27px, 6.5vh, 39px);
     font-size: 15px;
   }
 
+  .confirm-button {
+    height: clamp(29px, 6.5vh, 38px);
+    margin-top: 4px;
+  }
+
+  .dart-display {
+    gap: 4px;
+    margin-bottom: 3px;
+  }
+
+  .dart-entry {
+    min-width: 35px;
+    padding: 3px;
+    font-size: 14px;
+  }
+
   .dart-total {
-    font-size: 13px;
-    margin-bottom: 5px;
+    font-size: 12px;
+    margin-bottom: 3px;
   }
 
   .multiplier-buttons {
-    gap: 5px;
-    margin-bottom: 5px;
+    gap: 4px;
+    margin-bottom: 4px;
   }
 
   .multiplier-buttons ion-button {
-    height: clamp(27px, 6vh, 36px);
+    height: clamp(25px, 5.5vh, 33px);
     font-size: 10px;
   }
 
   .dart-number-grid {
-    gap: 4px;
+    gap: 3px;
   }
 
-  .dart-number-grid ion-button {
-    height: clamp(25px, 6vh, 37px);
-    font-size: 13px;
+  .dart-number-grid ion-button,
+  .dart-number-grid .back-dart-button {
+    height: clamp(23px, 5.5vh, 34px);
+    font-size: 12px;
   }
 
   .dart-number-grid .back-dart-button {
-    height: clamp(25px, 6vh, 37px);
     font-size: 9px;
   }
 }

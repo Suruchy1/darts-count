@@ -21,17 +21,16 @@
   <div
     class="page-container"
     [class.calculator-left]="calculatorPosition === 'left'"
-    [class.calculator-right]="calculatorPosition === 'right'"
-    [class.many-players]="players.length > 3">
+    [class.calculator-right]="calculatorPosition === 'right'">
 
     <div *ngIf="!gameFinished" class="game-layout">
 
-      <div class="score-area">
+      <div class="score-area" #scoreArea>
         <div class="players-list">
           <div
             class="player-card"
-            *ngFor="let player of players.slice(0, 4); let i = index"
-            [class.active-player]="i === currentPlayerIndex">
+            *ngFor="let player of orderedPlayers"
+            [class.active-player]="players.indexOf(player) === currentPlayerIndex">
 
             <div class="player-card-header">
               <div class="player-header-name">
@@ -76,7 +75,6 @@
       <div class="calculator-area">
 
         <div *ngIf="gameMode === 'manual'" class="section manual-section">
-          <h2>KALKULAČKA</h2>
 
           <div class="manual-display">
             {{ manualInput || '0' }}
@@ -89,7 +87,7 @@
 
             <ion-button color="medium" (click)="clearInput()">C</ion-button>
             <ion-button (click)="addNumber(0)">0</ion-button>
-            <ion-button color="medium" (click)="deleteNumber()">SPÄŤ</ion-button>
+            <ion-button color="medium" (click)="manualBack()">SPÄŤ</ion-button>
           </div>
 
           <ion-button expand="block" class="confirm-button" (click)="confirmManualScore()">
@@ -139,8 +137,9 @@
             <ion-button
               class="back-dart-button"
               color="medium"
+              [disabled]="!canUndo"
               (click)="removeLastDart()">
-              ODSTRÁNIŤ POSLEDNÚ ŠÍPKU
+              SPÄŤ / ODSTRÁNIŤ POSLEDNÚ ŠÍPKU
             </ion-button>
           </div>
         </div>

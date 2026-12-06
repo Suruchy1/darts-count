@@ -70,20 +70,28 @@ export class PlayPage {
   originalPlayerNames: string[] = [];
   historySaved = false;
 
+  turnUndoHistory: any[] = [];
+  pendingTurnSnapshot: any = null;
+
   constructor(
     private router: Router,
     private changeDetector: ChangeDetectorRef
   ) {}
 
   get orderedPlayers() {
-    if (this.players.length === 0) {
-      return [];
-    }
+    return this.players;
+  }
 
-    return [
-      ...this.players.slice(this.currentPlayerIndex),
-      ...this.players.slice(0, this.currentPlayerIndex)
-    ];
+  get currentPlayer() {
+    return this.players[this.currentPlayerIndex];
+  }
+
+  get dartTotal(): number {
+    return this.dartEntries.reduce((total, dart) => total + dart.value, 0);
+  }
+
+  get canUndo(): boolean {
+    return this.dartEntries.length > 0 || this.turnUndoHistory.length > 0;
   }
 
   ionViewWillEnter() {
@@ -164,25 +172,16 @@ export class PlayPage {
 
     this.matchEvents = [];
     this.historySaved = false;
+    this.turnUndoHistory = [];
+    this.pendingTurnSnapshot = null;
 
     this.scrollPlayersToTop();
   }
 
-  get currentPlayer() {
-    return this.players[this.currentPlayerIndex];
-  }
-
-  get dartTotal(): number {
-    return this.dartEntries.reduce((total, dart) => total + dart.value, 0);
-  }
-
   getAverage(player: { dartsThrown: number; pointsScored: number }): string {
-    if (player.dartsThrown === 0) {
-      return '0.00';
-    }
+    if (player.dartsThrown === 0) return '0.00';
 
-    const average = (player.pointsScored / player.dartsThrown) * 3;
-    return average.toFixed(2);
+    return ((player.pointsScored / player.dartsThrown) * 3).toFixed(2);
   }
 
   scrollPlayersToTop() {
@@ -197,12 +196,69 @@ export class PlayPage {
     });
   }
 
+  beginTurnSnapshot() {
+    if (this.pendingTurnSnapshot) return;
+
+    this.pendingTurnSnapshot = {
+      players: JSON.parse(JSON.stringify(this.players)),
+      currentPlayerIndex: this.currentPlayerIndex,
+      matchEvents: JSON.parse(JSON.stringify(this.matchEvents)),
+      gameFinished: this.gameFinished,
+      showFinalResults: this.showFinalResults,
+      winner: this.winner,
+      placements: JSON.parse(JSON.stringify(this.placements)),
+      historySaved: this.historySaved,
+      lastScore: this.lastScore,
+      lastDartCombination: this.lastDartCombination
+    };
+  }
+
+  commitTurnSnapshot() {
+    if (!this.pendingTurnSnapshot) return;
+
+    this.turnUndoHistory.push(this.pendingTurnSnapshot);
+    this.pendingTurnSnapshot = null;
+  }
+
+  undoPreviousTurn() {
+    if (this.turnUndoHistory.length === 0) {
+      alert('Nie je sa kam vratit.');
+      return;
+    }
+
+    const snapshot = this.turnUndoHistory.pop();
+
+    this.players = snapshot.players;
+    this.currentPlayerIndex = snapshot.currentPlayerIndex;
+    this.matchEvents = snapshot.matchEvents;
+    this.gameFinished = snapshot.gameFinished;
+    this.showFinalResults = snapshot.showFinalResults;
+    this.winner = snapshot.winner;
+    this.placements = snapshot.placements;
+    this.historySaved = snapshot.historySaved;
+    this.lastScore = snapshot.lastScore;
+    this.lastDartCombination = snapshot.lastDartCombination;
+
+    this.pendingTurnSnapshot = null;
+    this.clearTurnInput();
+    this.scrollPlayersToTop();
+    this.changeDetector.detectChanges();
+  }
+
   addNumber(number: number) {
     this.manualInput += number.toString();
   }
 
   deleteNumber() {
     this.manualInput = this.manualInput.slice(0, -1);
+  }
+
+  manualBack() {
+    if (this.manualInput.length > 0) {
+      this.deleteNumber();
+    } else {
+      this.undoPreviousTurn();
+    }
   }
 
   clearInput() {
@@ -224,6 +280,8 @@ export class PlayPage {
 
     if (!this.currentPlayer) return;
 
+    this.beginTurnSnapshot();
+
     this.currentPlayer.lastScore = score;
     this.currentPlayer.lastDartCombination = '';
     this.currentPlayer.dartsThrown += 3;
@@ -236,12 +294,18 @@ export class PlayPage {
     this.dartMultiplier = multiplier;
   }
 
+  lastDartIsDouble(): boolean {
+    if (this.dartEntries.length === 0) return false;
+
+    return this.dartEntries[this.dartEntries.length - 1].label.startsWith('D');
+  }
+
   selectDartNumber(number: number) {
     if (this.dartEntries.length >= 3 || this.gameFinished || !this.currentPlayer) return;
-
     if (number === 25 && this.dartMultiplier === 'T') return;
 
     if (this.dartEntries.length === 0) {
+      this.beginTurnSnapshot();
       this.turnStartScore = this.currentPlayer.score;
     }
 
@@ -265,26 +329,24 @@ export class PlayPage {
     this.currentPlayer.lastScore = this.dartTotal;
     this.currentPlayer.lastDartCombination = this.lastDartCombination;
 
-    if (
-      this.scoreUpdateMode === 'afterTurn' &&
-      this.turnStartScore - this.dartTotal === 0
-    ) {
-      this.processTurn(this.dartTotal);
-      return;
-    }
+    const newScore = this.turnStartScore - this.dartTotal;
+    const invalidCheckout = newScore === 0 && !this.lastDartIsDouble();
 
     if (this.scoreUpdateMode === 'afterDart') {
-      const newScore = this.currentPlayer.score - value;
-
-      if (newScore < 0 || newScore === 1) {
-        const beforeScore = this.turnStartScore;
-
+      if (newScore < 0 || newScore === 1 || invalidCheckout) {
         this.currentPlayer.score = this.turnStartScore;
         this.currentPlayer.pointsScored -= this.dartTotal;
         this.currentPlayer.dartsThrown -= this.dartEntries.length;
 
-        this.recordTurn(this.dartTotal, beforeScore, beforeScore, true);
-        alert('Prehod. Skore sa vracia na povodnu hodnotu.');
+        this.commitTurnSnapshot();
+        this.recordTurn(this.dartTotal, this.turnStartScore, this.turnStartScore, true);
+
+        alert(
+          invalidCheckout
+            ? 'Na ukoncenie legu musis hodit double. Prehod.'
+            : 'Prehod. Skore sa vracia na povodnu hodnotu.'
+        );
+
         this.nextPlayer();
         return;
       }
@@ -293,16 +355,23 @@ export class PlayPage {
       this.currentPlayer.pointsScored += value;
 
       if (newScore === 0) {
+        this.commitTurnSnapshot();
         this.recordTurn(this.dartTotal, this.turnStartScore, 0, false);
         this.awardLeg();
         return;
       }
     }
 
+    if (this.scoreUpdateMode === 'afterTurn' && newScore === 0) {
+      this.processTurn(this.dartTotal);
+      return;
+    }
+
     if (this.dartEntries.length === 3) {
       if (this.scoreUpdateMode === 'afterTurn') {
         this.processTurn(this.dartTotal);
       } else {
+        this.commitTurnSnapshot();
         this.recordTurn(
           this.dartTotal,
           this.turnStartScore,
@@ -315,10 +384,14 @@ export class PlayPage {
   }
 
   removeLastDart() {
-    if (this.dartEntries.length === 0 || !this.currentPlayer) return;
+    if (this.dartEntries.length === 0) {
+      this.undoPreviousTurn();
+      return;
+    }
+
+    if (!this.currentPlayer) return;
 
     const removedDart = this.dartEntries.pop();
-
     if (!removedDart) return;
 
     this.currentPlayer.dartsThrown -= 1;
@@ -340,6 +413,10 @@ export class PlayPage {
     this.lastScore = this.dartTotal;
     this.currentPlayer.lastScore = this.dartTotal;
     this.currentPlayer.lastDartCombination = this.lastDartCombination;
+
+    if (this.dartEntries.length === 0) {
+      this.pendingTurnSnapshot = null;
+    }
   }
 
   recordTurn(score: number, scoreBefore: number, scoreAfter: number, bust: boolean) {
@@ -365,14 +442,25 @@ export class PlayPage {
   processTurn(score: number) {
     if (!this.currentPlayer) return;
 
+    this.commitTurnSnapshot();
     this.lastScore = score;
 
     const beforeScore = this.currentPlayer.score;
     const newScore = beforeScore - score;
+    const invalidCheckout =
+      newScore === 0 &&
+      this.gameMode === 'dart' &&
+      !this.lastDartIsDouble();
 
-    if (newScore < 0 || newScore === 1) {
+    if (newScore < 0 || newScore === 1 || invalidCheckout) {
       this.recordTurn(score, beforeScore, beforeScore, true);
-      alert('Prehod. Skore sa nemeni.');
+
+      alert(
+        invalidCheckout
+          ? 'Na ukoncenie legu musis hodit double. Prehod.'
+          : 'Prehod. Skore sa nemeni.'
+      );
+
       this.nextPlayer();
     } else if (newScore === 0) {
       this.currentPlayer.pointsScored += score;
@@ -549,6 +637,7 @@ export class PlayPage {
     this.manualInput = '';
     this.dartEntries = [];
     this.dartMultiplier = 'S';
+    this.pendingTurnSnapshot = null;
 
     if (this.currentPlayer) {
       this.turnStartScore = this.currentPlayer.score;
